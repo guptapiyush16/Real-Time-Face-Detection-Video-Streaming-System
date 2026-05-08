@@ -1,23 +1,40 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
 *.egg-info/
+.eggs/
 dist/
 build/
-*.egg
-.venv/
+
+# Virtual environment
 venv/
 env/
+.venv/
 
-# Database
+# Environment secrets — never commit
+.env
+# (keep .env.example for reference)
+
+# SQLite dev database
 *.db
 *.sqlite3
 
-# Environment
-.env
-!.env.example
+# Uploaded video files (runtime data)
+backend/uploads/*.mp4
+backend/uploads/*.avi
+backend/uploads/*.mov
+backend/uploads/*.mkv
+backend/uploads/*.webm
+!backend/uploads/.gitkeep
+
+# Scratch / debug scripts
+backend/test_fd.py
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.cache/
 
 # IDE
 .vscode/
@@ -29,21 +46,5 @@ env/
 .DS_Store
 Thumbs.db
 
-# Node
-node_modules/
-npm-debug.log*
-
-# Docker
-*.log
-
-# Uploads
-backend/uploads/*
-!backend/uploads/.gitkeep
-
-# Coverage
-htmlcov/
-.coverage
-.pytest_cache/
-
-# Old files from previous attempts
+# Old junk (already deleted, but just in case)
 _old_files/

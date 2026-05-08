@@ -5,7 +5,7 @@
  * Handles connection lifecycle, reconnection, and message protocol.
  */
 
-const WS_URL = 'ws://localhost:8000/ws/video/stream';
+const WS_URL = 'ws://localhost:8080/ws/video/stream';
 
 export class WebSocketClient {
   constructor(onMessage, onStatusChange) {
@@ -80,7 +80,7 @@ export class WebSocketClient {
  * REST API Client
  */
 
-const API_BASE = 'http://localhost:8000/api/v1';
+const API_BASE = 'http://localhost:8080/api/v1';
 
 export const api = {
   async uploadVideo(file) {

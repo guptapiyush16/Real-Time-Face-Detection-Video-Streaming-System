@@ -184,11 +184,26 @@ async def stream_video(
                 duration_seconds=processor.duration_seconds,
             )
 
-            frame_delay = 1.0 / processor.fps if processor.fps > 0 else 1.0 / 30
+            # Cap stream at 15 fps to avoid overwhelming browser + backend
+            source_fps = processor.fps if processor.fps > 0 else 30.0
+            STREAM_FPS = min(15.0, source_fps)
+            frame_delay = 1.0 / STREAM_FPS
+
+            # Skip ratio: run face detection only on 1 in N frames for speed
+            # At 30fps source → skip=2 means detect at 15fps
+            skip = max(1, int(round(source_fps / STREAM_FPS)))
+
+            last_roi = None  # Carry last known ROI to non-detected frames
 
             for rgb_frame, frame_num, timestamp_ms in processor.frames():
-                # Detect face
+                # Skip frames to match target fps
+                if frame_num % skip != 0:
+                    continue
+
+                # Detect face (reuse last roi on skip — already skipped above)
                 roi = detector.detect(rgb_frame)
+                if roi is not None:
+                    last_roi = roi
 
                 # Save ROI to database
                 try:
@@ -196,12 +211,13 @@ async def stream_video(
                 except Exception as e:
                     logger.warning("Failed to save ROI frame %d: %s", frame_num, e)
 
-                # Draw ROI rectangle on frame if face detected
-                if roi:
-                    rgb_frame = img_service.draw_roi(rgb_frame, roi)
+                # Draw ROI rectangle on frame if we have a detection
+                draw_roi = roi or last_roi
+                if draw_roi:
+                    rgb_frame = img_service.draw_roi(rgb_frame, draw_roi)
 
-                # Encode frame as JPEG using PIL
-                jpeg_bytes = img_service.encode_jpeg(rgb_frame)
+                # Encode frame as JPEG (lower quality = faster streaming)
+                jpeg_bytes = img_service.encode_jpeg(rgb_frame, quality=70)
 
                 # Yield as MJPEG boundary
                 yield (
@@ -211,7 +227,7 @@ async def stream_video(
                     + jpeg_bytes + b"\r\n"
                 )
 
-                # Control framerate
+                # Yield control back to event loop
                 await asyncio.sleep(frame_delay)
 
             # Mark session as completed

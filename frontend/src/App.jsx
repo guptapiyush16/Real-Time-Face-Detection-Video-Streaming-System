@@ -53,7 +53,10 @@ function App() {
       showToast(`Video uploaded! Session: ${data.session_id}`, 'success');
     } catch (error) {
       setConnectionStatus('error');
-      showToast(error.message || 'Upload failed', 'error');
+      const msg = error.message?.includes('fetch')
+        ? 'Cannot connect to backend. Make sure the server is running on port 8000.'
+        : (error.message || 'Upload failed');
+      showToast(msg, 'error');
     } finally {
       setUploading(false);
     }
